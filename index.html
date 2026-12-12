@@ -358,13 +358,14 @@
 
     <!--
       Nav links: replace the href="#" values below with the real project URLs.
-      Until then, LyricsGo / ccrLauncher jump to the Projects page and
-      highlight their card; Drift Card jumps to the Projects page too.
+      Until then, LyricsGo jumps to the Projects page and highlights
+      its card; Drift Card jumps to the Projects page too.
+      (ccrLauncher already links to https://ccr.ellieplays.org)
     -->
     <nav class="nav" aria-label="Projects">
       <a href="#" data-nav-project="drift-card">Drift Card</a>
       <a href="#" data-nav-project="lyricsgo">LyricsGo</a>
-      <a href="#" data-nav-project="ccrlauncher">ccrLauncher</a>
+      <a href="https://ccr.ellieplays.org" data-nav-project="ccrlauncher">ccrLauncher</a>
     </nav>
   </header>
 
@@ -391,7 +392,7 @@
           <span class="name">LyricsGo</span>
         </a>
 
-        <a class="project-card" href="#" data-project="ccrlauncher">
+        <a class="project-card" href="https://ccr.ellieplays.org" data-project="ccrlauncher">
           <span class="name">ccrLauncher</span>
           <span class="sub">Most Popular</span>
         </a>
@@ -464,9 +465,11 @@
     showSlide(0);
   });
 
-  // Header links: go to Projects, then highlight the matching card.
+  // Header links with no real URL yet: go to Projects, then highlight
+  // the matching card. Links with a real href (e.g. ccrLauncher) navigate.
   document.querySelectorAll("[data-nav-project]").forEach(function (link) {
     link.addEventListener("click", function (e) {
+      if (link.getAttribute("href") !== "#") return;
       e.preventDefault();
       showSlide(1);
       highlightCard(link.getAttribute("data-nav-project"));
