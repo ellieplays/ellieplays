@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ElliePlays</title>
 <meta name="description" content="Yo, Im ElliePlays — Drift Card, LyricsGo, ccrLauncher and more projects.">
 <link rel="icon" href="ellieplays.png">
@@ -30,6 +30,10 @@
     background: #0a2f4a url("background.png") center / cover no-repeat fixed;
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   a { color: inherit; text-decoration: none; }
@@ -230,37 +234,67 @@
     bottom: clamp(44px, 10vh, 110px);
   }
 
-  /* ---------- Small screens ---------- */
+  /* ---------- Small screens / phones ---------- */
   @media (max-width: 760px) {
+    :root { --header-h: 64px; }
+
     html, body { overflow-x: hidden; }
-    body { overflow-y: hidden; }
+    body {
+      overflow-y: hidden;
+      background-attachment: scroll; /* avoids jank on iOS Safari */
+    }
+
+    .header {
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: 12px;
+      right: 12px;
+      height: var(--header-h);
+      padding: 8px 14px 8px 8px;
+      border-radius: 16px;
+    }
+    .logo { border-radius: 10px; }
+    .nav { gap: 14px; padding-right: 0; }
+    .nav a {
+      font-size: 15px;
+      padding: 14px 2px; /* comfortable tap target */
+    }
 
     /* Each slide scrolls on its own, so absolutely-positioned
        desktop elements can't stretch the page width. */
-    .slide { overflow-y: auto; overflow-x: hidden; }
+    .slide {
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
 
+    /* Intro: headline up top, full-width Next pinned to the bottom */
     .hero-text {
-      left: 22px;
-      right: 22px;
-      top: 38%;
+      left: 24px;
+      right: 24px;
+      top: 36%;
       white-space: normal;
-      font-size: clamp(38px, 10.5vw, 56px);
+      font-size: clamp(42px, 12vw, 60px);
+      line-height: 1.14;
     }
     .next-btn {
       top: auto;
-      bottom: 40px;
-      right: 22px;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      left: 24px;
+      right: 24px;
       transform: none;
+      min-width: 0;
+      min-height: 56px;
     }
     .next-btn:hover { transform: translateY(-2px); }
-    .next-btn:active { transform: scale(0.97); }
+    .next-btn:active { transform: scale(0.98); }
 
+    /* Projects: title, 2x2 card grid, then a full-width Back button */
     .projects-title {
       position: relative;
       top: auto;
       right: auto;
-      margin: calc(var(--header-h) + 52px) 22px 26px;
-      font-size: clamp(27px, 7vw, 36px);
+      margin: calc(10px + env(safe-area-inset-top, 0px) + var(--header-h) + 36px) 24px 24px;
+      font-size: clamp(27px, 7.2vw, 38px);
     }
     .project-row {
       position: relative;
@@ -268,9 +302,19 @@
       left: auto;
       margin: 0 18px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      max-width: none;
     }
-    .project-card { width: auto; min-width: 0; }
+    .project-card {
+      width: auto;
+      min-width: 0;
+      min-height: 96px;
+      padding: 16px 10px;
+    }
+    .project-card .name { font-size: 18px; }
+    .project-card .sub { font-size: 13px; }
+    .project-card .sub.loud { font-size: 14px; }
     .more-coming {
       position: relative;
       top: auto;
@@ -278,24 +322,29 @@
       transform: none;
       display: block;
       text-align: center;
-      margin: 52px 18px 30px;
+      margin: 40px 18px 0;
+      font-size: 18px;
     }
     .back-btn {
       position: relative;
       right: auto;
       bottom: auto;
       display: block;
-      margin: 0 22px 44px auto;
+      width: calc(100% - 48px);
+      min-width: 0;
+      min-height: 56px;
+      margin: 28px 24px calc(28px + env(safe-area-inset-bottom, 0px));
     }
-    .nav { gap: 16px; }
-    .nav a { font-size: 14px; }
   }
 
-  @media (max-width: 420px) {
-    .project-row { grid-template-columns: 1fr; }
-    .nav { gap: 12px; }
-    .nav a { font-size: 13px; }
-    .header { padding-left: 10px; padding-right: 12px; }
+  /* Very narrow phones (<=360px): single-column cards, tighter header */
+  @media (max-width: 360px) {
+    .header { padding-right: 10px; }
+    .logo { height: 44px; }
+    .nav { gap: 10px; }
+    .nav a { font-size: 13px; padding: 14px 1px; }
+    .project-row { grid-template-columns: minmax(0, 1fr); }
+    .project-card .sub.loud { font-size: 16px; }
   }
 </style>
 </head>
@@ -434,6 +483,25 @@
     if (e.key === "ArrowRight") showSlide(current + 1);
     if (e.key === "ArrowLeft") showSlide(current - 1);
   });
+
+  // Swipe on touch devices: swipe left = Next, swipe right = Back.
+  var touchStartX = null;
+  var touchStartY = null;
+  document.addEventListener("touchstart", function (e) {
+    var t = e.changedTouches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (touchStartX === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - touchStartX;
+    var dy = t.clientY - touchStartY;
+    touchStartX = null;
+    touchStartY = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    showSlide(current + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 
   // Start on #projects if the URL says so, otherwise the intro.
   showSlide(window.location.hash === "#projects" ? 1 : 0);
