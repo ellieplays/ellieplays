@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElliePlays</title>
+<meta name="description" content="Yo, Im ElliePlays — Drift Card, LyricsGo, ccrLauncher and more projects.">
+<link rel="icon" href="ellieplays.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --header-bg: rgba(4, 10, 14, 0.93);
+    --card-bg: rgba(5, 11, 16, 0.90);
+    --btn-bg: #4b657f;
+    --btn-bg-hover: #5b7997;
+    --muted: #a9b7bf;
+    --header-h: clamp(64px, 9vh, 92px);
+    --side: clamp(22px, 5.6vw, 108px);
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: #fff;
+    background: #0a2f4a url("background.png") center / cover no-repeat fixed;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ---------- Header ---------- */
+  .header {
+    position: fixed;
+    top: clamp(12px, 2vh, 22px);
+    left: clamp(10px, 0.9vw, 18px);
+    right: clamp(10px, 0.9vw, 18px);
+    height: var(--header-h);
+    background: var(--header-bg);
+    border-radius: clamp(14px, 1vw, 18px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(10px, 1.4vh, 14px) clamp(14px, 1vw, 20px);
+    z-index: 10;
+  }
+
+  .logo {
+    display: block;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    overflow: hidden;
+    flex: 0 0 auto;
+  }
+  .logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 2vw, 40px);
+    padding-right: clamp(2px, 0.4vw, 8px);
+  }
+  .nav a {
+    font-size: clamp(15px, 1.1vw, 21px);
+    font-weight: 300;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    transition: opacity 0.2s ease;
+  }
+  .nav a:hover { opacity: 0.72; }
+
+  /* ---------- Slides ---------- */
+  .slides {
+    position: fixed;
+    inset: 0;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(28px);
+    transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s linear 0.45s;
+    pointer-events: none;
+  }
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    pointer-events: auto;
+  }
+  .slide.before {
+    transform: translateX(-28px);
+  }
+
+  /* ---------- Pill buttons (Next / Back) ---------- */
+  .pill-btn {
+    position: absolute;
+    background: var(--btn-bg);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    font-size: clamp(17px, 1.05vw, 20px);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    padding: clamp(18px, 2.5vh, 27px) clamp(30px, 2vw, 40px);
+    min-width: clamp(118px, 7.3vw, 142px);
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .pill-btn:hover { background: var(--btn-bg-hover); transform: translateY(-2px); }
+  .pill-btn:active { transform: translateY(0) scale(0.97); }
+
+  /* ---------- Slide 1 : intro ---------- */
+  .hero-text {
+    position: absolute;
+    left: clamp(22px, 5.7vw, 110px);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: clamp(42px, 5.55vw, 107px);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.28);
+  }
+  .hero-text strong { font-weight: 700; }
+
+  .next-btn {
+    right: var(--side);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .next-btn:hover { transform: translateY(calc(-50% - 2px)); }
+  .next-btn:active { transform: translateY(-50%) scale(0.97); }
+
+  /* ---------- Slide 2 : projects ---------- */
+  .projects-title {
+    position: absolute;
+    top: calc(clamp(12px, 2vh, 22px) + var(--header-h) + clamp(24px, 3.4vh, 38px));
+    right: clamp(22px, 4.8vw, 92px);
+    font-size: clamp(30px, 2.5vw, 48px);
+    font-weight: 300;
+    line-height: 1.1;
+    text-align: right;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.28);
+  }
+  .projects-title strong { font-weight: 700; }
+
+  .project-row {
+    position: absolute;
+    top: clamp(180px, 23.5%, 260px);
+    left: clamp(18px, 2.1vw, 40px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(14px, 1.25vw, 24px);
+    max-width: calc(100vw - 40px);
+  }
+
+  .project-card {
+    width: clamp(178px, 12.3vw, 236px);
+    min-height: clamp(76px, 9vw, 98px);
+    background: var(--card-bg);
+    border-radius: clamp(16px, 1.15vw, 22px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px 16px;
+    transition: background 0.2s ease, transform 0.18s ease, outline-color 0.2s ease;
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+  }
+  a.project-card:hover { background: rgba(12, 24, 33, 0.94); transform: translateY(-3px); }
+  .project-card.highlight { outline-color: rgba(255, 255, 255, 0.85); }
+
+  .project-card .name {
+    font-size: clamp(17px, 1.15vw, 22px);
+    font-weight: 400;
+    line-height: 1.25;
+  }
+  .project-card .sub {
+    font-size: clamp(12px, 0.8vw, 15px);
+    font-weight: 300;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.3;
+  }
+
+  /* Dimmed / upcoming cards, as in the screenshot */
+  .project-card.dim .name { color: #c3cfd5; }
+  .project-card.dim .sub { color: #aebbc2; }
+  .project-card .sub.loud {
+    font-size: clamp(15px, 1.05vw, 20px);
+    color: #b9c5cb;
+    margin-top: 5px;
+  }
+
+  .more-coming {
+    position: absolute;
+    left: 50%;
+    top: 49%;
+    transform: translateX(-50%);
+    font-size: clamp(18px, 1.25vw, 24px);
+    font-weight: 300;
+    color: #adb9bd;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.3);
+  }
+
+  .back-btn {
+    right: var(--side);
+    bottom: clamp(44px, 10vh, 110px);
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 760px) {
+    html, body { overflow-x: hidden; }
+    body { overflow-y: hidden; }
+
+    /* Each slide scrolls on its own, so absolutely-positioned
+       desktop elements can't stretch the page width. */
+    .slide { overflow-y: auto; overflow-x: hidden; }
+
+    .hero-text {
+      left: 22px;
+      right: 22px;
+      top: 38%;
+      white-space: normal;
+      font-size: clamp(38px, 10.5vw, 56px);
+    }
+    .next-btn {
+      top: auto;
+      bottom: 40px;
+      right: 22px;
+      transform: none;
+    }
+    .next-btn:hover { transform: translateY(-2px); }
+    .next-btn:active { transform: scale(0.97); }
+
+    .projects-title {
+      position: relative;
+      top: auto;
+      right: auto;
+      margin: calc(var(--header-h) + 52px) 22px 26px;
+      font-size: clamp(27px, 7vw, 36px);
+    }
+    .project-row {
+      position: relative;
+      top: auto;
+      left: auto;
+      margin: 0 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .project-card { width: auto; min-width: 0; }
+    .more-coming {
+      position: relative;
+      top: auto;
+      left: auto;
+      transform: none;
+      display: block;
+      text-align: center;
+      margin: 52px 18px 30px;
+    }
+    .back-btn {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      display: block;
+      margin: 0 22px 44px auto;
+    }
+    .nav { gap: 16px; }
+    .nav a { font-size: 14px; }
+  }
+
+  @media (max-width: 420px) {
+    .project-row { grid-template-columns: 1fr; }
+    .nav { gap: 12px; }
+    .nav a { font-size: 13px; }
+    .header { padding-left: 10px; padding-right: 12px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== Header (same on both pages) ===== -->
+  <header class="header">
+    <a class="logo" href="#" id="logo-link" aria-label="ElliePlays — home" title="ElliePlays">
+      <img src="ellieplays.png" alt="ElliePlays logo">
+    </a>
+
+    <!--
+      Nav links: replace the href="#" values below with the real project URLs.
+      Until then, LyricsGo / ccrLauncher jump to the Projects page and
+      highlight their card; Drift Card jumps to the Projects page too.
+    -->
+    <nav class="nav" aria-label="Projects">
+      <a href="#" data-nav-project="drift-card">Drift Card</a>
+      <a href="#" data-nav-project="lyricsgo">LyricsGo</a>
+      <a href="#" data-nav-project="ccrlauncher">ccrLauncher</a>
+    </nav>
+  </header>
+
+  <main class="slides">
+
+    <!-- ===== Page 1 : intro ===== -->
+    <section class="slide active" id="slide-intro" aria-label="Intro">
+      <h1 class="hero-text">Yo, Im <strong>ElliePlays</strong></h1>
+      <button class="pill-btn next-btn" id="next-btn" type="button">Next</button>
+    </section>
+
+    <!-- ===== Page 2 : projects ===== -->
+    <section class="slide" id="slide-projects" aria-label="Projects" aria-hidden="true">
+      <h2 class="projects-title">These are my <strong>Projects</strong></h2>
+
+      <div class="project-row">
+        <!-- Replace href="#" with the real URL for each project. -->
+        <a class="project-card dim" href="#" data-project="thrift">
+          <span class="name">Thrift</span>
+          <span class="sub loud">(COMING SOON)</span>
+        </a>
+
+        <a class="project-card" href="#" data-project="lyricsgo">
+          <span class="name">LyricsGo</span>
+        </a>
+
+        <a class="project-card" href="#" data-project="ccrlauncher">
+          <span class="name">ccrLauncher</span>
+          <span class="sub">Most Popular</span>
+        </a>
+
+        <a class="project-card dim" href="#" data-project="boingai">
+          <span class="name">BoingAI</span>
+          <span class="sub">Discontinued</span>
+        </a>
+      </div>
+
+      <p class="more-coming">More Coming Soon</p>
+
+      <button class="pill-btn back-btn" id="back-btn" type="button">Back</button>
+    </section>
+
+  </main>
+
+<script>
+  var slides = [
+    document.getElementById("slide-intro"),
+    document.getElementById("slide-projects")
+  ];
+  var current = 0;
+
+  function showSlide(index) {
+    index = Math.max(0, Math.min(index, slides.length - 1));
+    current = index;
+
+    slides.forEach(function (slide, i) {
+      var isActive = i === index;
+      slide.classList.toggle("active", isActive);
+      slide.classList.toggle("before", i < index);
+      slide.setAttribute("aria-hidden", isActive ? "false" : "true");
+      if (isActive) {
+        slide.removeAttribute("inert");
+      } else {
+        slide.setAttribute("inert", "");
+      }
+    });
+
+    history.replaceState(null, "", isActiveIndex(index));
+  }
+
+  function isActiveIndex(i) {
+    return i === 1 ? "#projects" : "#intro";
+  }
+
+  function highlightCard(projectKey) {
+    document.querySelectorAll(".project-card").forEach(function (card) {
+      card.classList.remove("highlight");
+    });
+    if (!projectKey) return;
+    var card = document.querySelector('.project-card[data-project="' + projectKey + '"]');
+    if (card) {
+      card.classList.add("highlight");
+      setTimeout(function () { card.classList.remove("highlight"); }, 1600);
+    }
+  }
+
+  document.getElementById("next-btn").addEventListener("click", function () {
+    showSlide(1);
+  });
+
+  document.getElementById("back-btn").addEventListener("click", function () {
+    showSlide(0);
+  });
+
+  document.getElementById("logo-link").addEventListener("click", function (e) {
+    e.preventDefault();
+    showSlide(0);
+  });
+
+  // Header links: go to Projects, then highlight the matching card.
+  document.querySelectorAll("[data-nav-project]").forEach(function (link) {
+    link.addEventListener("click", function (e) {
+      e.preventDefault();
+      showSlide(1);
+      highlightCard(link.getAttribute("data-nav-project"));
+    });
+  });
+
+  // Project cards with no real URL yet: don't jump to the top of the page.
+  document.querySelectorAll('.project-card[href="#"]').forEach(function (card) {
+    card.addEventListener("click", function (e) { e.preventDefault(); });
+  });
+
+  // Arrow keys: Right = Next, Left = Back.
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") showSlide(current + 1);
+    if (e.key === "ArrowLeft") showSlide(current - 1);
+  });
+
+  // Start on #projects if the URL says so, otherwise the intro.
+  showSlide(window.location.hash === "#projects" ? 1 : 0);
+</script>
+</body>
+</html>
