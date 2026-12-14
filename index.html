@@ -125,6 +125,11 @@
     justify-content: space-between;
     padding: clamp(10px, 1.4vh, 14px) clamp(14px, 1vw, 20px);
     z-index: 10;
+    animation: header-blur-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes header-blur-in {
+    from { opacity: 0; filter: blur(12px); transform: translateY(-10px); }
+    to   { opacity: 1; filter: blur(0); transform: translateY(0); }
   }
 
   .logo {
@@ -221,13 +226,32 @@
                 transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s),
                 filter 0.75s ease var(--d, 0s);
   }
-  .anim-fade {
+  /* Buttons blur in (filter only, so their hover transforms still work) */
+  .anim-blur {
     opacity: 0;
-    transition: opacity 0.5s ease;
+    filter: blur(12px);
+    transition: opacity 0.5s ease, filter 0.5s ease;
   }
-  .slide.active .anim-fade {
+  .slide.active .anim-blur {
     opacity: 1;
-    transition: opacity 0.65s ease var(--d, 0s);
+    filter: blur(0);
+    transition: opacity 0.8s ease var(--d, 0s),
+                filter 0.8s ease var(--d, 0s);
+  }
+  /* Project card frames blur in a little stronger, with a settle */
+  .anim-frame {
+    opacity: 0;
+    transform: translateY(22px) scale(0.96);
+    filter: blur(14px);
+    transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
+  }
+  .slide.active .anim-frame {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+    transition: opacity 0.8s ease var(--d, 0s),
+                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s),
+                filter 0.8s ease var(--d, 0s);
   }
 
   /* ---------- Pill buttons (Next / Back) ---------- */
@@ -503,7 +527,8 @@
     .bg-img, .glow { animation: none !important; }
     .bg-layer, .bg-tint, .glow, .bg-scene { transition: none !important; }
     .slide { transform: none !important; transition: none !important; }
-    .anim-item, .anim-fade { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+    .anim-item, .anim-blur, .anim-frame { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+    .header { animation: none !important; }
   }
 </style>
 </head>
@@ -545,7 +570,7 @@
         <h1 class="hero-text anim-item" style="--d:.14s">Yo, Im <strong>ElliePlays</strong></h1>
         <p class="hero-sub anim-item" style="--d:.27s">I make games, apps &amp; websites.<br>Come see what I've been building.</p>
       </div>
-      <button class="pill-btn next-btn anim-fade" style="--d:.42s" id="next-btn" type="button">Next<span class="btn-arrow" aria-hidden="true">→</span></button>
+      <button class="pill-btn next-btn anim-blur" style="--d:.42s" id="next-btn" type="button">Next<span class="btn-arrow" aria-hidden="true">→</span></button>
     </section>
 
     <!-- ===== Page 2 : projects ===== -->
@@ -554,27 +579,27 @@
 
       <div class="project-row">
         <!-- Replace href="#" with the real URL for each project. -->
-        <div class="card-wrap anim-item" style="--d:.12s">
+        <div class="card-wrap anim-frame" style="--d:.12s">
           <a class="project-card dim" href="#" data-project="thrift">
             <span class="name">Thrift</span>
             <span class="sub loud">(COMING SOON)</span>
           </a>
         </div>
 
-        <div class="card-wrap anim-item" style="--d:.20s">
+        <div class="card-wrap anim-frame" style="--d:.20s">
           <a class="project-card" href="#" data-project="lyricsgo">
             <span class="name">LyricsGo</span>
           </a>
         </div>
 
-        <div class="card-wrap anim-item" style="--d:.28s">
+        <div class="card-wrap anim-frame" style="--d:.28s">
           <a class="project-card" href="https://ccr.ellieplays.org" data-project="ccrlauncher">
             <span class="name">ccrLauncher</span>
             <span class="sub">Most Popular</span>
           </a>
         </div>
 
-        <div class="card-wrap anim-item" style="--d:.36s">
+        <div class="card-wrap anim-frame" style="--d:.36s">
           <a class="project-card dim" href="#" data-project="boingai">
             <span class="name">BoingAI</span>
             <span class="sub">Discontinued</span>
@@ -584,7 +609,7 @@
 
       <p class="more-coming anim-item" style="--d:.48s">More Coming Soon</p>
 
-      <button class="pill-btn back-btn anim-fade" style="--d:.56s" id="back-btn" type="button"><span class="btn-arrow" aria-hidden="true">←</span>Back</button>
+      <button class="pill-btn back-btn anim-blur" style="--d:.56s" id="back-btn" type="button"><span class="btn-arrow" aria-hidden="true">←</span>Back</button>
     </section>
 
   </main>
