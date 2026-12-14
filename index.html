@@ -215,7 +215,7 @@
   .anim-item {
     opacity: 0;
     transform: translateY(28px);
-    filter: blur(6px);
+    filter: blur(12px); /* same blur-in as the buttons */
     transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
   }
   .slide.active .anim-item {
@@ -565,7 +565,7 @@
   <main class="slides">
 
     <!-- ===== Page 1 : intro ===== -->
-    <section class="slide active" id="slide-intro" aria-label="Intro">
+    <section class="slide" id="slide-intro" aria-label="Intro" aria-hidden="true">
       <div class="hero-block">
         <h1 class="hero-text anim-item" style="--d:.14s">Yo, Im <strong>ElliePlays</strong></h1>
         <p class="hero-sub anim-item" style="--d:.27s">I make games, apps &amp; websites.<br>Come see what I've been building.</p>
@@ -737,7 +737,15 @@
   }
 
   // Start on #projects if the URL says so, otherwise the intro.
-  showSlide(window.location.hash === "#projects" ? 1 : 0);
+  // Double rAF: let the inactive state paint first so the blur-in
+  // entrance (headline, subtitle, Next button) also plays on first load,
+  // not just when returning to a slide via Back.
+  var startSlide = window.location.hash === "#projects" ? 1 : 0;
+  window.requestAnimationFrame(function () {
+    window.requestAnimationFrame(function () {
+      showSlide(startSlide);
+    });
+  });
 </script>
 </body>
 </html>
