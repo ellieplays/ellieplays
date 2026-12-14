@@ -27,7 +27,7 @@
   body {
     font-family: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     color: #fff;
-    background: #0a2f4a url("background.png") center / cover no-repeat fixed;
+    background: #08283f;
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
@@ -39,6 +39,98 @@
   a { color: inherit; text-decoration: none; }
   button { font-family: inherit; cursor: pointer; }
 
+  /* ---------- Animated background scene ---------- */
+  .bg-scene {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+    transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+    transition: transform 0.5s ease-out;
+    will-change: transform;
+  }
+  .bg-scene::after { /* vignette */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(1, 8, 14, 0.52) 100%);
+  }
+  .bg-layer {
+    position: absolute;
+    inset: -6%;
+    transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .bg-img {
+    position: absolute;
+    inset: 0;
+    background: #0a2f4a url("background.png") center / cover no-repeat;
+    animation: bg-drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes bg-drift {
+    from { transform: scale(1.02) translate(0, 0); }
+    to   { transform: scale(1.10) translate(-1.5%, 1.5%); }
+  }
+  /* The background pans sideways with the page:
+     Next -> it slides left, Back -> it slides back right. */
+  body[data-slide="1"] .bg-layer { transform: translateX(-6vw) scale(1.05); }
+
+  .bg-tint {
+    position: absolute;
+    inset: -6%;
+    background:
+      radial-gradient(ellipse at 28% 38%, rgba(34, 116, 176, 0.20), transparent 55%),
+      radial-gradient(ellipse at 78% 72%, rgba(18, 84, 138, 0.18), transparent 55%),
+      linear-gradient(rgba(3, 18, 30, 0.14), rgba(2, 10, 18, 0.26));
+    transition: transform 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body[data-slide="1"] .bg-tint { transform: translateX(3%); }
+
+  .glow {
+    position: absolute;
+    width: 52vw;
+    height: 52vw;
+    border-radius: 50%;
+    filter: blur(90px);
+    transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s ease;
+  }
+  .glow-a {
+    top: -18%;
+    left: -12%;
+    background: radial-gradient(circle, rgba(66, 150, 218, 0.38), transparent 65%);
+  }
+  .glow-b {
+    bottom: -22%;
+    right: -12%;
+    background: radial-gradient(circle, rgba(24, 96, 158, 0.42), transparent 65%);
+  }
+  body[data-slide="1"] .glow-a { transform: translate(17vw, 9vh); }
+  body[data-slide="1"] .glow-b { transform: translate(-15vw, -8vh); }
+
+  /* Light sweep that crosses the screen on every page change */
+  .sweep {
+    position: fixed;
+    top: -20%;
+    bottom: -20%;
+    left: 0;
+    width: 42%;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(160, 210, 255, 0.13) 42%, rgba(255, 255, 255, 0.20) 50%, rgba(160, 210, 255, 0.13) 58%, transparent);
+    transform: translateX(-160%) skewX(-12deg);
+  }
+  .sweep.go { animation: sweep-move 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  .sweep.go-back { animation: sweep-move-back 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  @keyframes sweep-move {
+    from { transform: translateX(-160%) skewX(-12deg); }
+    to   { transform: translateX(360%) skewX(-12deg); }
+  }
+  @keyframes sweep-move-back {
+    from { transform: translateX(360%) skewX(-12deg); }
+    to   { transform: translateX(-160%) skewX(-12deg); }
+  }
+
   /* ---------- Header ---------- */
   .header {
     position: fixed;
@@ -46,7 +138,11 @@
     left: clamp(10px, 0.9vw, 18px);
     right: clamp(10px, 0.9vw, 18px);
     height: var(--header-h);
-    background: var(--header-bg);
+    background: linear-gradient(rgba(9, 18, 25, 0.90), rgba(4, 10, 14, 0.94));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(16px) saturate(1.25);
+    -webkit-backdrop-filter: blur(16px) saturate(1.25);
     border-radius: clamp(14px, 1vw, 18px);
     display: flex;
     align-items: center;
@@ -62,6 +158,11 @@
     border-radius: 12px;
     overflow: hidden;
     flex: 0 0 auto;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  }
+  .logo:hover {
+    transform: scale(1.06) rotate(-2deg);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
   }
   .logo img {
     width: 100%;
@@ -77,18 +178,35 @@
     padding-right: clamp(2px, 0.4vw, 8px);
   }
   .nav a {
+    position: relative;
     font-size: clamp(15px, 1.1vw, 21px);
     font-weight: 300;
     letter-spacing: 0.01em;
     white-space: nowrap;
-    transition: opacity 0.2s ease;
+    padding: 6px 0;
+    transition: opacity 0.2s ease, color 0.2s ease;
   }
-  .nav a:hover { opacity: 0.72; }
+  .nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #7db8ec, #cfe8ff);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav a:hover { opacity: 0.85; }
+  .nav a:hover::after { transform: scaleX(1); }
 
   /* ---------- Slides ---------- */
   .slides {
     position: fixed;
     inset: 0;
+    z-index: 1;
   }
 
   .slide {
@@ -111,12 +229,38 @@
     transform: translateX(-28px);
   }
 
+  /* Staggered entrance for elements inside the active slide.
+     The delay only applies on the way in -- on the way out everything
+     fades together with the slide itself. */
+  .anim-item {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(6px);
+    transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
+  }
+  .slide.active .anim-item {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+    transition: opacity 0.75s ease var(--d, 0s),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s),
+                filter 0.75s ease var(--d, 0s);
+  }
+  .anim-fade {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .slide.active .anim-fade {
+    opacity: 1;
+    transition: opacity 0.65s ease var(--d, 0s);
+  }
+
   /* ---------- Pill buttons (Next / Back) ---------- */
   .pill-btn {
     position: absolute;
-    background: var(--btn-bg);
+    background: linear-gradient(135deg, #5d7f9f, #3d5671);
     color: #fff;
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 999px;
     font-size: clamp(17px, 1.05vw, 20px);
     font-weight: 700;
@@ -124,18 +268,68 @@
     padding: clamp(18px, 2.5vh, 27px) clamp(30px, 2vw, 40px);
     min-width: clamp(118px, 7.3vw, 142px);
     text-align: center;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-    transition: background 0.2s ease, transform 0.15s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 16px 36px rgba(3, 20, 35, 0.45);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease;
   }
-  .pill-btn:hover { background: var(--btn-bg-hover); transform: translateY(-2px); }
+  .pill-btn:hover {
+    background: linear-gradient(135deg, #6c8fb2, #476483);
+    transform: translateY(-3px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 22px 44px rgba(10, 60, 100, 0.5);
+  }
   .pill-btn:active { transform: translateY(0) scale(0.97); }
+  .btn-arrow {
+    display: inline-block;
+    margin-left: 10px;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .back-btn .btn-arrow { margin: 0 10px 0 0; }
+  .next-btn:hover .btn-arrow { transform: translateX(5px); }
+  .back-btn:hover .btn-arrow { transform: translateX(-5px); }
+  .next-btn { animation: btn-glow 3.2s ease-in-out infinite; }
+  @keyframes btn-glow {
+    0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 16px 36px rgba(3, 20, 35, 0.45); }
+    50%      { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 16px 42px rgba(70, 145, 205, 0.55); }
+  }
 
   /* ---------- Slide 1 : intro ---------- */
-  .hero-text {
+  .hero-block {
     position: absolute;
     left: clamp(22px, 5.7vw, 110px);
     top: 50%;
     transform: translateY(-50%);
+    max-width: min(920px, 88vw);
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    margin-bottom: 26px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7dd3fc;
+    box-shadow: 0 0 0 0 rgba(125, 211, 252, 0.55);
+    animation: dot-pulse 2s ease-out infinite;
+  }
+  @keyframes dot-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(125, 211, 252, 0.55); }
+    70%  { box-shadow: 0 0 0 9px rgba(125, 211, 252, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(125, 211, 252, 0); }
+  }
+  .hero-text {
     font-size: clamp(42px, 5.55vw, 107px);
     font-weight: 300;
     line-height: 1.08;
@@ -143,7 +337,27 @@
     white-space: nowrap;
     text-shadow: 0 2px 24px rgba(0, 0, 0, 0.28);
   }
-  .hero-text strong { font-weight: 700; }
+  .hero-text strong {
+    font-weight: 700;
+    background: linear-gradient(110deg, #ffffff 32%, #a9d6ff 50%, #ffffff 68%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine-slide 5s ease-in-out infinite alternate;
+  }
+  @keyframes shine-slide {
+    from { background-position: 0% 50%; }
+    to   { background-position: 100% 50%; }
+  }
+  .hero-sub {
+    margin-top: 24px;
+    font-size: clamp(17px, 1.35vw, 26px);
+    font-weight: 300;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.84);
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.3);
+  }
 
   .next-btn {
     right: var(--side);
@@ -164,7 +378,15 @@
     text-align: right;
     text-shadow: 0 2px 24px rgba(0, 0, 0, 0.28);
   }
-  .projects-title strong { font-weight: 700; }
+  .projects-title strong {
+    font-weight: 700;
+    background: linear-gradient(110deg, #ffffff 35%, #a9d6ff 55%, #ffffff 75%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine-slide 6s ease-in-out infinite alternate;
+  }
 
   .project-row {
     position: absolute;
@@ -176,10 +398,17 @@
     max-width: calc(100vw - 40px);
   }
 
+  .card-wrap { display: flex; min-width: 0; }
   .project-card {
+    position: relative;
+    overflow: hidden;
     width: clamp(178px, 12.3vw, 236px);
     min-height: clamp(76px, 9vw, 98px);
-    background: var(--card-bg);
+    background: linear-gradient(160deg, rgba(18, 33, 46, 0.92), rgba(5, 11, 16, 0.88));
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 18px 40px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-radius: clamp(16px, 1.15vw, 22px);
     display: flex;
     flex-direction: column;
@@ -187,11 +416,39 @@
     justify-content: center;
     text-align: center;
     padding: 14px 16px;
-    transition: background 0.2s ease, transform 0.18s ease, outline-color 0.2s ease;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease, outline-color 0.2s ease;
     outline: 2px solid transparent;
     outline-offset: 3px;
   }
-  a.project-card:hover { background: rgba(12, 24, 33, 0.94); transform: translateY(-3px); }
+  .project-card::before { /* cursor spotlight */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(240px circle at var(--cx, 50%) var(--cy, 50%), rgba(125, 195, 255, 0.20), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .project-card::after { /* shine sweep on hover */
+    content: "";
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+    transform: translateX(-180%) skewX(-14deg);
+    transition: transform 0.7s ease;
+    pointer-events: none;
+  }
+  .project-card > * { position: relative; z-index: 1; }
+  a.project-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: rgba(140, 200, 255, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 26px 54px rgba(6, 70, 120, 0.5);
+  }
+  a.project-card:hover::before { opacity: 1; }
+  a.project-card:hover::after { transform: translateX(320%) skewX(-14deg); }
   .project-card.highlight { outline-color: rgba(255, 255, 255, 0.85); }
 
   .project-card .name {
@@ -234,6 +491,46 @@
     bottom: clamp(44px, 10vh, 110px);
   }
 
+  /* ---------- Slide progress (01 ---- 02) ---------- */
+  .progress {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .progress-dot {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 10px 4px;
+    transition: color 0.3s ease, transform 0.3s ease;
+  }
+  .progress-dot:hover { color: #fff; transform: translateY(-1px); }
+  .progress-dot.active { color: #fff; }
+  .progress-line {
+    width: 72px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.22);
+    overflow: hidden;
+  }
+  .progress-fill {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #7db8ec, #e3f2ff);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body[data-slide="1"] .progress-fill { transform: scaleX(1); }
+
   /* ---------- Small screens / phones ---------- */
   @media (max-width: 760px) {
     :root { --header-h: 64px; }
@@ -268,14 +565,20 @@
     }
 
     /* Intro: headline up top, full-width Next pinned to the bottom */
-    .hero-text {
+    .hero-block {
       left: 24px;
       right: 24px;
-      top: 36%;
+      top: 34%;
+      max-width: none;
+    }
+    .hero-badge { margin-bottom: 20px; padding: 9px 15px; font-size: 11px; }
+    .hero-text {
       white-space: normal;
       font-size: clamp(42px, 12vw, 60px);
       line-height: 1.14;
     }
+    .hero-sub { margin-top: 18px; font-size: 17px; max-width: 340px; }
+    .progress { display: none; }
     .next-btn {
       top: auto;
       bottom: calc(24px + env(safe-area-inset-bottom, 0px));
@@ -308,6 +611,8 @@
     }
     .project-card {
       width: auto;
+      flex: 1 1 0;
+      height: 100%;
       min-width: 0;
       min-height: 96px;
       padding: 16px 10px;
@@ -346,9 +651,29 @@
     .project-row { grid-template-columns: minmax(0, 1fr); }
     .project-card .sub.loud { font-size: 16px; }
   }
+
+  /* ---------- Reduced motion ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .bg-img, .glow, .badge-dot, .next-btn,
+    .hero-text strong, .projects-title strong { animation: none !important; }
+    .bg-layer, .bg-tint, .glow, .bg-scene { transition: none !important; }
+    .sweep { display: none; }
+    .slide { transform: none !important; transition: none !important; }
+    .anim-item, .anim-fade { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+  }
 </style>
 </head>
-<body>
+<body data-slide="0">
+
+  <!-- Animated background: slides/shifts with the page, drifts gently,
+       and reacts to the mouse on desktop. -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-layer"><div class="bg-img"></div></div>
+    <div class="bg-tint"></div>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+  </div>
+  <div class="sweep" aria-hidden="true"></div>
 
   <!-- ===== Header (same on both pages) ===== -->
   <header class="header">
@@ -373,42 +698,61 @@
 
     <!-- ===== Page 1 : intro ===== -->
     <section class="slide active" id="slide-intro" aria-label="Intro">
-      <h1 class="hero-text">Yo, Im <strong>ElliePlays</strong></h1>
-      <button class="pill-btn next-btn" id="next-btn" type="button">Next</button>
+      <div class="hero-block">
+        <p class="hero-badge anim-item" style="--d:.04s"><span class="badge-dot"></span>Welcome in</p>
+        <h1 class="hero-text anim-item" style="--d:.14s">Yo, Im <strong>ElliePlays</strong></h1>
+        <p class="hero-sub anim-item" style="--d:.27s">I make games, apps &amp; websites.<br>Come see what I've been building.</p>
+      </div>
+      <button class="pill-btn next-btn anim-fade" style="--d:.42s" id="next-btn" type="button">Next<span class="btn-arrow" aria-hidden="true">→</span></button>
     </section>
 
     <!-- ===== Page 2 : projects ===== -->
     <section class="slide" id="slide-projects" aria-label="Projects" aria-hidden="true">
-      <h2 class="projects-title">These are my <strong>Projects</strong></h2>
+      <h2 class="projects-title anim-item" style="--d:.04s">These are my <strong>Projects</strong></h2>
 
       <div class="project-row">
         <!-- Replace href="#" with the real URL for each project. -->
-        <a class="project-card dim" href="#" data-project="thrift">
-          <span class="name">Thrift</span>
-          <span class="sub loud">(COMING SOON)</span>
-        </a>
+        <div class="card-wrap anim-item" style="--d:.12s">
+          <a class="project-card dim" href="#" data-project="thrift">
+            <span class="name">Thrift</span>
+            <span class="sub loud">(COMING SOON)</span>
+          </a>
+        </div>
 
-        <a class="project-card" href="#" data-project="lyricsgo">
-          <span class="name">LyricsGo</span>
-        </a>
+        <div class="card-wrap anim-item" style="--d:.20s">
+          <a class="project-card" href="#" data-project="lyricsgo">
+            <span class="name">LyricsGo</span>
+          </a>
+        </div>
 
-        <a class="project-card" href="https://ccr.ellieplays.org" data-project="ccrlauncher">
-          <span class="name">ccrLauncher</span>
-          <span class="sub">Most Popular</span>
-        </a>
+        <div class="card-wrap anim-item" style="--d:.28s">
+          <a class="project-card" href="https://ccr.ellieplays.org" data-project="ccrlauncher">
+            <span class="name">ccrLauncher</span>
+            <span class="sub">Most Popular</span>
+          </a>
+        </div>
 
-        <a class="project-card dim" href="#" data-project="boingai">
-          <span class="name">BoingAI</span>
-          <span class="sub">Discontinued</span>
-        </a>
+        <div class="card-wrap anim-item" style="--d:.36s">
+          <a class="project-card dim" href="#" data-project="boingai">
+            <span class="name">BoingAI</span>
+            <span class="sub">Discontinued</span>
+          </a>
+        </div>
       </div>
 
-      <p class="more-coming">More Coming Soon</p>
+      <p class="more-coming anim-item" style="--d:.48s">More Coming Soon</p>
 
-      <button class="pill-btn back-btn" id="back-btn" type="button">Back</button>
+      <button class="pill-btn back-btn anim-fade" style="--d:.56s" id="back-btn" type="button"><span class="btn-arrow" aria-hidden="true">←</span>Back</button>
     </section>
 
   </main>
+
+  <!-- Slide progress: 01 ---- 02 -->
+  <div class="progress" aria-label="Slide navigation">
+    <button class="progress-dot active" type="button" data-go="0" aria-current="true">01</button>
+    <span class="progress-line" aria-hidden="true"><span class="progress-fill"></span></span>
+    <button class="progress-dot" type="button" data-go="1">02</button>
+  </div>
 
 <script>
   var slides = [
@@ -416,10 +760,30 @@
     document.getElementById("slide-projects")
   ];
   var current = 0;
+  var sweepEl = document.querySelector(".sweep");
+  var dots = document.querySelectorAll(".progress-dot");
 
-  function showSlide(index) {
+  function showSlide(index, animate) {
     index = Math.max(0, Math.min(index, slides.length - 1));
+    var goingForward = index > current;
+    var changed = index !== current || animate;
     current = index;
+
+    // Background pans sideways with the page, and the light sweep
+    // crosses in the same direction (left-to-right on Next, back on Back).
+    document.body.dataset.slide = index;
+    dots.forEach(function (dot, i) {
+      var on = i === index;
+      dot.classList.toggle("active", on);
+      if (on) dot.setAttribute("aria-current", "true");
+      else dot.removeAttribute("aria-current");
+    });
+    if (sweepEl && changed) {
+      sweepEl.classList.remove("go");
+      sweepEl.classList.remove("go-back");
+      void sweepEl.offsetWidth; // restart the animation
+      sweepEl.classList.add(goingForward || animate ? "go" : "go-back");
+    }
 
     slides.forEach(function (slide, i) {
       var isActive = i === index;
@@ -506,8 +870,45 @@
     showSlide(current + (dx < 0 ? 1 : -1));
   }, { passive: true });
 
+  // Progress dots: click to jump to a slide.
+  dots.forEach(function (dot) {
+    dot.addEventListener("click", function () {
+      showSlide(parseInt(dot.getAttribute("data-go"), 10));
+    });
+  });
+
+  // Desktop-only flair: the background follows the mouse a little,
+  // and a spotlight follows the cursor over each project card.
+  var finePointer = window.matchMedia("(pointer: fine)");
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (finePointer.matches && !reducedMotion.matches) {
+    var rafId = null;
+    var lastX = 0;
+    var lastY = 0;
+    window.addEventListener("mousemove", function (e) {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(function () {
+        rafId = null;
+        var mx = (lastX / window.innerWidth - 0.5) * 18;
+        var my = (lastY / window.innerHeight - 0.5) * 12;
+        document.documentElement.style.setProperty("--mx", (-mx).toFixed(1) + "px");
+        document.documentElement.style.setProperty("--my", (-my).toFixed(1) + "px");
+      });
+    });
+
+    document.querySelectorAll(".project-card").forEach(function (card) {
+      card.addEventListener("mousemove", function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty("--cx", (e.clientX - r.left) + "px");
+        card.style.setProperty("--cy", (e.clientY - r.top) + "px");
+      });
+    });
+  }
+
   // Start on #projects if the URL says so, otherwise the intro.
-  showSlide(window.location.hash === "#projects" ? 1 : 0);
+  showSlide(window.location.hash === "#projects" ? 1 : 0, true);
 </script>
 </body>
 </html>
